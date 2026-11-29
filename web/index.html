@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset='utf-8' />
-	<meta name='viewport' content='width=device-width, user-scalable=no' />
+	<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover' />
 	<title>Virtual Cottage</title>
 	<style type='text/css'>
 		html,
@@ -23,6 +23,8 @@
 			display: block;
 			width: 100vw !important;
 			height: 100vh !important;
+			width: 100dvw !important;
+			height: 100dvh !important;
 			object-fit: contain;
 			margin: 0 auto;
 			color: white;
@@ -317,6 +319,31 @@
 			display: none;
 			z-index: 10000;
 		}
+		@media (max-width: 640px) {
+			#vc-dock {
+				left: 8px;
+				right: 8px;
+				bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+				justify-content: center;
+				flex-wrap: wrap;
+				gap: 6px;
+			}
+			.vc-pill-btn, #zoom-controls button, .vc-btn {
+				min-height: 36px;
+				padding: 6px 10px;
+			}
+			.vc-panel {
+				width: calc(100vw - 16px);
+				left: 8px;
+				right: 8px;
+				bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+				max-height: 70dvh;
+			}
+			.vc-input {
+				font-size: 16px;
+				padding: 7px 9px;
+			}
+		}
 	</style>
 
 </head>
@@ -446,7 +473,8 @@
 
 	<script type='text/javascript' src='godot.js'></script>
 	<script type='text/javascript'>//<![CDATA[
-		let currentZoom = parseFloat(localStorage.getItem('vc_zoom_v2') || '1.50');
+		const defaultZoom = window.innerWidth < 768 ? '1.00' : '1.50';
+		let currentZoom = parseFloat(localStorage.getItem('vc_zoom_v2') || defaultZoom);
 		function applyZoom() {
 			const c = document.getElementById('canvas');
 			const lbl = document.getElementById('zoom-label');
@@ -467,10 +495,10 @@
 			initMusicAndStudy();
 		});
 
-		// Prevent typing inside overlay panels from triggering Godot canvas shortcuts
-		document.querySelectorAll('.vc-panel').forEach(p => {
-			['keydown', 'keyup', 'keypress', 'mousedown', 'wheel'].forEach(ev => {
-				p.addEventListener(ev, e => e.stopPropagation());
+		// Prevent typing/touching inside overlay panels or dock from triggering Godot canvas shortcuts
+		document.querySelectorAll('.vc-panel, #vc-dock').forEach(p => {
+			['keydown', 'keyup', 'keypress', 'mousedown', 'wheel', 'touchstart', 'touchmove', 'touchend'].forEach(ev => {
+				p.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 			});
 		});
 
