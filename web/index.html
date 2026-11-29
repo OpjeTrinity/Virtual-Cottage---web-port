@@ -26,7 +26,7 @@
 			object-fit: contain;
 			margin: 0 auto;
 			color: white;
-			transform: scale(1.85);
+			transform: scale(1.50);
 			transform-origin: center center;
 		}
 
@@ -175,6 +175,148 @@
 			padding: 4px 6px;
 			visibility: visible;
 		}
+
+		/* Cozy Companion Overlay (Custom Music & Study Together) */
+		#vc-dock {
+			position: fixed;
+			bottom: 10px;
+			right: 12px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			z-index: 9999;
+			font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+		}
+		.vc-pill-btn {
+			background: rgba(44, 24, 36, 0.86);
+			border: 1px solid rgba(255, 224, 236, 0.22);
+			color: #f7e9ef;
+			border-radius: 10px;
+			padding: 6px 11px;
+			font-size: 12px;
+			font-weight: 600;
+			cursor: pointer;
+			backdrop-filter: blur(6px);
+			transition: background 0.15s, transform 0.1s;
+		}
+		.vc-pill-btn:hover { background: rgba(74, 42, 60, 0.95); }
+		.vc-pill-btn.active { background: #b56576; border-color: #f3c6d0; }
+
+		#zoom-controls {
+			position: static !important;
+			opacity: 0.78 !important;
+		}
+		#zoom-controls:hover { opacity: 1 !important; }
+
+		.vc-panel {
+			position: fixed;
+			bottom: 52px;
+			right: 12px;
+			width: 360px;
+			max-height: 76vh;
+			display: none;
+			flex-direction: column;
+			background: rgba(38, 21, 31, 0.95);
+			border: 1px solid rgba(243, 198, 208, 0.25);
+			border-radius: 14px;
+			box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+			color: #f7e9ef;
+			font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+			font-size: 13px;
+			text-align: left;
+			z-index: 9998;
+			overflow: hidden;
+		}
+		.vc-panel.open { display: flex; }
+		.vc-panel-hdr {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 10px 14px;
+			background: rgba(58, 32, 47, 0.95);
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+			font-weight: 700;
+		}
+		.vc-panel-body {
+			padding: 12px 14px;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.vc-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+		.vc-input {
+			flex: 1;
+			min-width: 0;
+			background: rgba(20, 11, 16, 0.75);
+			border: 1px solid rgba(255, 255, 255, 0.18);
+			border-radius: 7px;
+			color: #fff;
+			padding: 5px 8px;
+			font-size: 12px;
+		}
+		.vc-btn {
+			background: #6d3b52;
+			border: none;
+			color: #fff;
+			border-radius: 7px;
+			padding: 5px 10px;
+			font-size: 12px;
+			cursor: pointer;
+		}
+		.vc-btn:hover { background: #874a66; }
+		.vc-btn.secondary { background: rgba(255,255,255,0.12); }
+		.vc-list {
+			max-height: 150px;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			background: rgba(18, 10, 15, 0.45);
+			border-radius: 8px;
+			padding: 6px;
+		}
+		.vc-track {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+			padding: 4px 6px;
+			border-radius: 6px;
+			cursor: pointer;
+			font-size: 12px;
+		}
+		.vc-track:hover { background: rgba(255, 255, 255, 0.08); }
+		.vc-track.playing { background: rgba(181, 101, 118, 0.35); font-weight: 600; }
+		.vc-badge {
+			font-size: 10px;
+			padding: 1px 5px;
+			border-radius: 4px;
+			background: rgba(255, 255, 255, 0.14);
+			color: #f3c6d0;
+		}
+		#vc-embed-box {
+			display: none;
+			border-radius: 8px;
+			overflow: hidden;
+			border: 1px solid rgba(255,255,255,0.14);
+		}
+		#vc-embed-frame { width: 100%; height: 152px; border: none; display: block; }
+		#vc-reaction-toast {
+			position: fixed;
+			top: 16px;
+			left: 50%;
+			transform: translateX(-50%);
+			background: rgba(44, 24, 36, 0.92);
+			border: 1px solid rgba(243, 198, 208, 0.35);
+			color: #ffe8ef;
+			padding: 7px 14px;
+			border-radius: 20px;
+			font-family: system-ui, sans-serif;
+			font-size: 13px;
+			display: none;
+			z-index: 10000;
+		}
 	</style>
 
 </head>
@@ -184,11 +326,106 @@
 		HTML5 canvas appears to be unsupported in the current browser.<br />
 		Please try updating or use a different browser.
 	</canvas>
-	<div id='zoom-controls'>
-		<button onclick='adjustZoom(-0.1)'>-</button>
-		<span id='zoom-label'>185%</span>
-		<button onclick='adjustZoom(0.1)'>+</button>
-		<button onclick='setZoom(1.0)'>100%</button>
+	<div id='vc-reaction-toast'></div>
+	<div id='vc-dock'>
+		<button class='vc-pill-btn' id='btn-music-panel' onclick='toggleVcPanel("music")'>🎵 Music</button>
+		<button class='vc-pill-btn' id='btn-study-panel' onclick='toggleVcPanel("study")'>🌐 Study Together</button>
+		<div id='zoom-controls'>
+			<button onclick='adjustZoom(-0.1)'>-</button>
+			<span id='zoom-label'>150%</span>
+			<button onclick='adjustZoom(0.1)'>+</button>
+			<button onclick='setZoom(1.0)'>100%</button>
+		</div>
+	</div>
+
+	<div class='vc-panel' id='panel-music'>
+		<div class='vc-panel-hdr'>
+			<span>🎵 Custom Music Player</span>
+			<button class='vc-btn secondary' onclick='toggleVcPanel("music")'>✕</button>
+		</div>
+		<div class='vc-panel-body'>
+			<div class='vc-row'>
+				<select class='vc-input' id='pl-select' onchange='selectPlaylist(this.value)'></select>
+				<button class='vc-btn' onclick='createPlaylistPrompt()'>+ New</button>
+				<button class='vc-btn secondary' onclick='deleteActivePlaylist()'>Del</button>
+			</div>
+			<div class='vc-row'>
+				<input class='vc-input' id='music-link-input' placeholder='Paste Spotify, YouTube, or .mp3/.ogg link...' />
+				<button class='vc-btn' onclick='addMusicLink()'>+ Queue</button>
+			</div>
+			<div id='music-room-sync-badge' style='font-size:11px; color:#a7e8bd; display:none;'>🌐 Synced with Study Together room (anyone can queue!)</div>
+			<div id='music-now-playing' style='font-size:12px; color:#f3c6d0;'>No track selected</div>
+			<div id='music-status-msg' style='font-size:11px; color:#ffd59a; display:none;'></div>
+			<div id='vc-embed-box'>
+				<iframe id='vc-embed-frame' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' loading='lazy'></iframe>
+			</div>
+			<div class='vc-row'>
+				<button class='vc-btn secondary' onclick='prevTrack()'>⏮</button>
+				<button class='vc-btn' id='btn-play-pause' onclick='togglePlayPause()'>▶ Play</button>
+				<button class='vc-btn secondary' onclick='nextTrack()'>⏭</button>
+				<button class='vc-btn secondary' id='btn-shuffle' onclick='toggleShuffle()'>🔀 Off</button>
+				<button class='vc-btn secondary' id='btn-repeat' onclick='cycleRepeat()'>🔁 Playlist</button>
+			</div>
+			<div class='vc-row'>
+				<span style='font-size:11px;'>Seek</span>
+				<input type='range' id='music-seek' min='0' max='100' value='0' style='flex:1;' oninput='seekMusic(this.value)' />
+				<span style='font-size:11px;'>Vol</span>
+				<input type='range' id='music-vol' min='0' max='1' step='0.02' value='0.7' style='width:72px;' oninput='setMusicVol(this.value)' title='Controls direct audio volume; Spotify embed uses its own internal player volume' />
+			</div>
+			<div style='font-size:10px; opacity:0.72;'>Note: Direct audio uses the Vol slider; Spotify embeds control volume inside Spotify's player (browser cross-origin policy).</div>
+			<div class='vc-list' id='track-list'></div>
+			<div class='vc-row'>
+				<button class='vc-btn secondary' onclick='exportPlaylistJson()'>⬇ Export JSON</button>
+				<button class='vc-btn secondary' onclick='importPlaylistPrompt()'>⬆ Import JSON</button>
+			</div>
+		</div>
+	</div>
+
+	<div class='vc-panel' id='panel-study'>
+		<div class='vc-panel-hdr'>
+			<span>🌐 Study Together (Local WS Test)</span>
+			<button class='vc-btn secondary' onclick='toggleVcPanel("study")'>✕</button>
+		</div>
+		<div class='vc-panel-body'>
+			<div class='vc-row'>
+				<input class='vc-input' id='mp-name' placeholder='Your name' value='Cozy Scholar' />
+				<select class='vc-input' id='mp-status' onchange='sendStatusUpdate()' style='max-width:110px;'>
+					<option>Studying</option>
+					<option>Reading</option>
+					<option>Coffee</option>
+					<option>Break</option>
+				</select>
+			</div>
+			<div id='mp-lobby-controls' class='vc-row'>
+				<button class='vc-btn' onclick='createStudyRoom()'>🏠 Create Room</button>
+				<input class='vc-input' id='mp-code-input' placeholder='Room code...' style='max-width:105px; text-transform:uppercase;' />
+				<button class='vc-btn' onclick='joinStudyRoom()'>Join</button>
+			</div>
+			<div id='mp-room-controls' style='display:none; flex-direction:column; gap:8px;'>
+				<div class='vc-row' style='justify-content:space-between;'>
+					<strong id='mp-room-badge'>Room: ----</strong>
+					<div class='vc-row'>
+						<button class='vc-btn secondary' onclick='copyInviteLink()'>🔗 Copy Invite</button>
+						<button class='vc-btn secondary' onclick='leaveStudyRoom()'>Leave</button>
+					</div>
+				</div>
+				<div class='vc-list' id='mp-players-list' style='max-height:90px;'></div>
+				<div class='vc-row'>
+					<button class='vc-btn secondary' onclick='sendReaction("👋")'>👋</button>
+					<button class='vc-btn secondary' onclick='sendReaction("❤️")'>❤️</button>
+					<button class='vc-btn secondary' onclick='sendReaction("☕")'>☕</button>
+					<button class='vc-btn secondary' onclick='sendReaction("✨")'>✨</button>
+					<button class='vc-btn secondary' onclick='sendReaction("😊")'>😊</button>
+					<button class='vc-btn secondary' onclick='sendReaction("👏")'>👏</button>
+				</div>
+				<div class='vc-list' id='mp-chat-log' style='max-height:130px;'></div>
+				<div class='vc-row'>
+					<input class='vc-input' id='mp-chat-input' placeholder='Say hi to your study room...' onkeydown='if(event.key==="Enter") sendChatMsg()' />
+					<button class='vc-btn' onclick='sendChatMsg()'>Send</button>
+				</div>
+			</div>
+			<div id='mp-error' style='font-size:11px; color:#ff9e9e; display:none;'></div>
+		</div>
 	</div>
 	<div id='status'>
 		<div id='status-progress' style='display: none;' oncontextmenu='event.preventDefault();'>
@@ -209,13 +446,13 @@
 
 	<script type='text/javascript' src='godot.js'></script>
 	<script type='text/javascript'>//<![CDATA[
-		let currentZoom = parseFloat(localStorage.getItem('vc_zoom') || '1.85');
+		let currentZoom = parseFloat(localStorage.getItem('vc_zoom_v2') || '1.50');
 		function applyZoom() {
 			const c = document.getElementById('canvas');
 			const lbl = document.getElementById('zoom-label');
 			if (c) c.style.transform = 'scale(' + currentZoom.toFixed(2) + ')';
 			if (lbl) lbl.textContent = Math.round(currentZoom * 100) + '%';
-			localStorage.setItem('vc_zoom', String(currentZoom));
+			localStorage.setItem('vc_zoom_v2', String(currentZoom));
 		}
 		function adjustZoom(delta) {
 			currentZoom = Math.min(3.0, Math.max(0.8, currentZoom + delta));
@@ -225,7 +462,461 @@
 			currentZoom = val;
 			applyZoom();
 		}
-		window.addEventListener('DOMContentLoaded', applyZoom);
+		window.addEventListener('DOMContentLoaded', () => {
+			applyZoom();
+			initMusicAndStudy();
+		});
+
+		// Prevent typing inside overlay panels from triggering Godot canvas shortcuts
+		document.querySelectorAll('.vc-panel').forEach(p => {
+			['keydown', 'keyup', 'keypress', 'mousedown', 'wheel'].forEach(ev => {
+				p.addEventListener(ev, e => e.stopPropagation());
+			});
+		});
+
+		function toggleVcPanel(which) {
+			const m = document.getElementById('panel-music');
+			const s = document.getElementById('panel-study');
+			const bm = document.getElementById('btn-music-panel');
+			const bs = document.getElementById('btn-study-panel');
+			if (which === 'music') {
+				const open = !m.classList.contains('open');
+				m.classList.toggle('open', open);
+				s.classList.remove('open');
+				bm.classList.toggle('active', open);
+				bs.classList.remove('active');
+			} else {
+				const open = !s.classList.contains('open');
+				s.classList.toggle('open', open);
+				m.classList.remove('open');
+				bs.classList.toggle('active', open);
+				bm.classList.remove('active');
+			}
+		}
+
+		// --- CUSTOM MUSIC PLAYER + SOURCE ADAPTERS ---
+		const DEFAULT_SPOTIFY_TRACK = {
+			id: 'default_spotify',
+			title: 'Cozy Study Spotify Playlist',
+			sourceType: 'Spotify',
+			uri: 'https://open.spotify.com/embed/playlist/06tCWiOWTnuTfoKwHB8Byl',
+			orig: 'https://open.spotify.com/playlist/06tCWiOWTnuTfoKwHB8Byl?si=nYFpWJIBQn27V5xShxaxDA',
+		};
+		const audioEl = new Audio();
+		audioEl.crossOrigin = 'anonymous';
+		let musicState = JSON.parse(localStorage.getItem('vc_music_state_v2') || 'null') || {
+			playlists: [{ id: 'default', name: 'My Cozy Study Mix', tracks: [DEFAULT_SPOTIFY_TRACK] }],
+			activeId: 'default',
+			shuffle: false,
+			repeat: 'playlist',
+			volume: 0.7,
+		};
+		let curIdx = 0;
+		let roomQueue = null; // when in a Study Together room, holds shared queue
+		let roomNowPlaying = null;
+
+		function saveMusic() {
+			localStorage.setItem('vc_music_state_v2', JSON.stringify(musicState));
+		}
+
+		function activePlaylist() {
+			return musicState.playlists.find(p => p.id === musicState.activeId) || musicState.playlists[0];
+		}
+
+		function currentQueueTracks() {
+			return (currentRoomCode && roomQueue) ? roomQueue : activePlaylist().tracks;
+		}
+
+		function resolveMusicLink(raw) {
+			const trimmed = (raw || '').trim();
+			let url;
+			try { url = new URL(trimmed); } catch { return { error: 'Invalid URL. Include https://...' }; }
+			if (!['http:', 'https:'].includes(url.protocol)) return { error: 'Only http/https URLs supported.' };
+			const host = url.hostname.toLowerCase();
+
+			if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'music.youtube.com'].includes(host)) {
+				let vid = url.searchParams.get('v');
+				const list = url.searchParams.get('list');
+				if (!vid && host === 'youtu.be') vid = url.pathname.replace('/', '');
+				if (!vid && url.pathname.startsWith('/embed/')) vid = url.pathname.replace('/embed/', '').split('/')[0];
+				if (vid) return { sourceType: 'YouTube', uri: `https://www.youtube.com/embed/${vid}`, orig: trimmed, title: `YouTube (${vid})` };
+				if (list) return { sourceType: 'YouTube', uri: `https://www.youtube.com/embed/videoseries?list=${list}`, orig: trimmed, title: 'YouTube Playlist' };
+				return { error: 'No YouTube video or playlist ID found.' };
+			}
+			if (host === 'open.spotify.com') {
+				const parts = url.pathname.split('/').filter(Boolean).filter(p => p !== 'embed');
+				if (parts.length >= 2 && ['track', 'playlist', 'album', 'episode'].includes(parts[0])) {
+					return { sourceType: 'Spotify', uri: `https://open.spotify.com/embed/${parts[0]}/${parts[1]}`, orig: trimmed, title: `Spotify ${parts[0]}` };
+				}
+				return { error: 'Unsupported Spotify URL.' };
+			}
+			if (/\.(mp3|wav|ogg|flac|m4a|aac|opus|webm)$/i.test(url.pathname)) {
+				const fname = url.pathname.split('/').pop() || 'Direct Audio';
+				return { sourceType: 'Direct', uri: trimmed, orig: trimmed, title: decodeURIComponent(fname) };
+			}
+			return { sourceType: 'Unsupported', uri: trimmed, orig: trimmed, title: host };
+		}
+
+		function addMusicLink() {
+			const inp = document.getElementById('music-link-input');
+			const res = resolveMusicLink(inp.value);
+			const msgEl = document.getElementById('music-status-msg');
+			if (res.error) {
+				msgEl.textContent = res.error;
+				msgEl.style.display = 'block';
+				return;
+			}
+			msgEl.style.display = 'none';
+			const track = {
+				id: 'lnk_' + Math.random().toString(36).slice(2),
+				title: res.title,
+				sourceType: res.sourceType,
+				uri: res.uri,
+				orig: res.orig,
+			};
+			inp.value = '';
+			if (currentRoomCode && ws && ws.readyState === WebSocket.OPEN) {
+				ws.send(JSON.stringify({ type: 'queue_add', track }));
+			} else {
+				activePlaylist().tracks.push(track);
+				saveMusic();
+				renderMusicUi();
+			}
+		}
+
+		function applyTrackToPlayer(t) {
+			if (!t) return;
+			const msgEl = document.getElementById('music-status-msg');
+			const embedBox = document.getElementById('vc-embed-box');
+			const embedFrame = document.getElementById('vc-embed-frame');
+			document.getElementById('music-now-playing').textContent = `♪ ${t.title} [${t.sourceType}]` + (t.addedBy ? ` (by ${t.addedBy})` : '');
+
+			if (t.sourceType === 'Direct') {
+				embedBox.style.display = 'none';
+				embedFrame.src = '';
+				msgEl.style.display = 'none';
+				audioEl.src = t.uri;
+				audioEl.volume = musicState.volume;
+				audioEl.play().catch(() => {});
+				document.getElementById('btn-play-pause').textContent = '⏸ Pause';
+			} else if (t.sourceType === 'YouTube' || t.sourceType === 'Spotify') {
+				audioEl.pause();
+				embedBox.style.display = 'block';
+				if (embedFrame.src !== t.uri) embedFrame.src = t.uri;
+				msgEl.textContent = 'Click Play inside the embed. Everyone in the room sees the same queued track/playlist.';
+				msgEl.style.display = 'block';
+				document.getElementById('btn-play-pause').textContent = '▶ Play';
+			} else {
+				audioEl.pause();
+				embedBox.style.display = 'none';
+				msgEl.innerHTML = `Unsupported for in-page playback. <a href="${t.orig}" target="_blank" style="color:#ffd59a;">Open Externally ↗</a>`;
+				msgEl.style.display = 'block';
+			}
+		}
+
+		function playIndex(idx) {
+			if (currentRoomCode && ws && ws.readyState === WebSocket.OPEN) {
+				ws.send(JSON.stringify({ type: 'queue_play', index: idx }));
+				return;
+			}
+			const tracks = currentQueueTracks();
+			const t = tracks[idx];
+			if (!t) return;
+			curIdx = idx;
+			applyTrackToPlayer(t);
+			renderMusicUi();
+		}
+
+		function togglePlayPause() {
+			if (curIdx === null && activePlaylist().tracks.length > 0) return playIndex(0);
+			if (audioEl.paused) {
+				audioEl.play().catch(() => {});
+				document.getElementById('btn-play-pause').textContent = '⏸ Pause';
+			} else {
+				audioEl.pause();
+				document.getElementById('btn-play-pause').textContent = '▶ Play';
+			}
+		}
+
+		function nextTrack() {
+			const len = activePlaylist().tracks.length;
+			if (!len) return;
+			if (musicState.repeat === 'track' && curIdx !== null) return playIndex(curIdx);
+			if (musicState.shuffle && len > 1) {
+				let n = Math.floor(Math.random() * len);
+				if (n === curIdx) n = (curIdx + 1) % len;
+				return playIndex(n);
+			}
+			const next = curIdx === null ? 0 : curIdx + 1;
+			if (next < len) playIndex(next);
+			else if (musicState.repeat === 'playlist') playIndex(0);
+		}
+
+		function prevTrack() {
+			const len = activePlaylist().tracks.length;
+			if (!len) return;
+			playIndex(curIdx === null || curIdx === 0 ? len - 1 : curIdx - 1);
+		}
+
+		function seekMusic(pct) {
+			if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+				audioEl.currentTime = (pct / 100) * audioEl.duration;
+			}
+		}
+		function setMusicVol(v) {
+			musicState.volume = parseFloat(v);
+			audioEl.volume = musicState.volume;
+			saveMusic();
+		}
+		function toggleShuffle() {
+			musicState.shuffle = !musicState.shuffle;
+			saveMusic();
+			renderMusicUi();
+		}
+		function cycleRepeat() {
+			const order = ['playlist', 'track', 'off'];
+			musicState.repeat = order[(order.indexOf(musicState.repeat) + 1) % 3];
+			saveMusic();
+			renderMusicUi();
+		}
+		function selectPlaylist(id) {
+			musicState.activeId = id;
+			curIdx = null;
+			saveMusic();
+			renderMusicUi();
+		}
+		function createPlaylistPrompt() {
+			const name = prompt('New playlist name:');
+			if (!name || !name.trim()) return;
+			const id = 'pl_' + Math.random().toString(36).slice(2);
+			musicState.playlists.push({ id, name: name.trim(), tracks: [] });
+			musicState.activeId = id;
+			curIdx = null;
+			saveMusic();
+			renderMusicUi();
+		}
+		function deleteActivePlaylist() {
+			if (musicState.playlists.length <= 1) return;
+			musicState.playlists = musicState.playlists.filter(p => p.id !== musicState.activeId);
+			musicState.activeId = musicState.playlists[0].id;
+			curIdx = null;
+			saveMusic();
+			renderMusicUi();
+		}
+		function removeTrack(i, ev) {
+			ev.stopPropagation();
+			if (currentRoomCode && ws && ws.readyState === WebSocket.OPEN) {
+				ws.send(JSON.stringify({ type: 'queue_remove', index: i }));
+				return;
+			}
+			activePlaylist().tracks.splice(i, 1);
+			if (curIdx === i) curIdx = null;
+			saveMusic();
+			renderMusicUi();
+		}
+		function exportPlaylistJson() {
+			const data = JSON.stringify(activePlaylist(), null, 2);
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+			a.download = `${activePlaylist().name}.json`;
+			a.click();
+		}
+		function importPlaylistPrompt() {
+			const raw = prompt('Paste exported playlist JSON:');
+			if (!raw) return;
+			try {
+				const pl = JSON.parse(raw);
+				pl.id = 'pl_' + Math.random().toString(36).slice(2);
+				musicState.playlists.push(pl);
+				musicState.activeId = pl.id;
+				saveMusic();
+				renderMusicUi();
+			} catch { alert('Invalid playlist JSON'); }
+		}
+
+		audioEl.addEventListener('ended', nextTrack);
+		audioEl.addEventListener('timeupdate', () => {
+			if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+				document.getElementById('music-seek').value = (audioEl.currentTime / audioEl.duration) * 100;
+			}
+		});
+
+		function renderMusicUi() {
+			const sel = document.getElementById('pl-select');
+			sel.innerHTML = '';
+			musicState.playlists.forEach(p => {
+				const opt = document.createElement('option');
+				opt.value = p.id;
+				opt.textContent = p.name;
+				opt.selected = p.id === musicState.activeId;
+				sel.appendChild(opt);
+			});
+			document.getElementById('btn-shuffle').textContent = '🔀 ' + (musicState.shuffle ? 'On' : 'Off');
+			document.getElementById('btn-repeat').textContent = '🔁 ' + musicState.repeat;
+			document.getElementById('music-vol').value = musicState.volume;
+
+			document.getElementById('music-room-sync-badge').style.display = (currentRoomCode && roomQueue) ? 'block' : 'none';
+			const list = document.getElementById('track-list');
+			list.innerHTML = '';
+			const tracks = currentQueueTracks();
+			if (!tracks.length) {
+				list.innerHTML = '<div style="opacity:0.6;font-size:11px;padding:4px;">Queue is empty. Paste a Spotify, YouTube, or direct audio link!</div>';
+				return;
+			}
+			tracks.forEach((t, i) => {
+				const isPlaying = (currentRoomCode && roomNowPlaying) ? (roomNowPlaying.id === t.id) : (i === curIdx);
+				const div = document.createElement('div');
+				div.className = 'vc-track' + (isPlaying ? ' playing' : '');
+				div.onclick = () => playIndex(i);
+				const who = t.addedBy ? ` • ${t.addedBy}` : '';
+				div.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${t.title}${who}</span>
+					<span style="display:flex;gap:4px;align-items:center;">
+						<span class="vc-badge">${t.sourceType}</span>
+						<button class="vc-btn secondary" style="padding:1px 5px;font-size:10px;" onclick="removeTrack(${i}, event)">✕</button>
+					</span>`;
+				list.appendChild(div);
+			});
+		}
+
+		// --- STUDY TOGETHER (WEBSOCKET ROOMS) ---
+		let ws = null;
+		let currentRoomCode = null;
+		let toastTimer = null;
+
+		function wsUrl() {
+			const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+			return `${proto}//${location.host}/ws`;
+		}
+
+		function showMpError(msg) {
+			const el = document.getElementById('mp-error');
+			if (!msg) { el.style.display = 'none'; return; }
+			el.textContent = msg;
+			el.style.display = 'block';
+		}
+
+		function connectAndSend(payload) {
+			showMpError('');
+			if (ws && ws.readyState === WebSocket.OPEN) {
+				ws.send(JSON.stringify(payload));
+				return;
+			}
+			ws = new WebSocket(wsUrl());
+			ws.onopen = () => ws.send(JSON.stringify(payload));
+			ws.onmessage = ev => {
+				const d = JSON.parse(ev.data);
+				if (d.type === 'joined') {
+					currentRoomCode = d.code;
+					document.getElementById('mp-lobby-controls').style.display = 'none';
+					document.getElementById('mp-room-controls').style.display = 'flex';
+					document.getElementById('mp-room-badge').textContent = 'Room: ' + d.code;
+					renderPlayers(d.players, d.host_id);
+					if (d.queue) {
+						roomQueue = d.queue;
+						roomNowPlaying = d.now_playing || null;
+						if (roomNowPlaying) applyTrackToPlayer(roomNowPlaying);
+						renderMusicUi();
+					}
+				} else if (d.type === 'music_sync') {
+					roomQueue = d.queue || [];
+					roomNowPlaying = d.now_playing || null;
+					if (roomNowPlaying) applyTrackToPlayer(roomNowPlaying);
+					renderMusicUi();
+				} else if (d.type === 'players') {
+					renderPlayers(d.players, d.host_id);
+				} else if (d.type === 'chat') {
+					const log = document.getElementById('mp-chat-log');
+					const row = document.createElement('div');
+					row.style.fontSize = '12px';
+					row.textContent = `[${d.time}] ${d.sender}: ${d.text}`;
+					log.appendChild(row);
+					log.scrollTop = log.scrollHeight;
+				} else if (d.type === 'reaction') {
+					const t = document.getElementById('vc-reaction-toast');
+					t.textContent = `${d.sender} ${d.emoji}`;
+					t.style.display = 'block';
+					clearTimeout(toastTimer);
+					toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+				} else if (d.type === 'error') {
+					showMpError(d.message);
+				}
+			};
+			ws.onclose = () => {
+				currentRoomCode = null;
+				roomQueue = null;
+				roomNowPlaying = null;
+				document.getElementById('mp-lobby-controls').style.display = 'flex';
+				document.getElementById('mp-room-controls').style.display = 'none';
+				renderMusicUi();
+			};
+			ws.onerror = () => showMpError('Could not connect to Study Together server.');
+		}
+
+		function renderPlayers(players, hostId) {
+			const el = document.getElementById('mp-players-list');
+			el.innerHTML = '';
+			players.forEach(p => {
+				const div = document.createElement('div');
+				div.style.fontSize = '12px';
+				div.textContent = `• ${p.name}${p.id === hostId ? ' 👑' : ''} — ${p.status}`;
+				el.appendChild(div);
+			});
+		}
+
+		function createStudyRoom() {
+			connectAndSend({
+				type: 'create',
+				name: document.getElementById('mp-name').value,
+				status: document.getElementById('mp-status').value,
+			});
+		}
+		function joinStudyRoom() {
+			const code = document.getElementById('mp-code-input').value.trim().toUpperCase();
+			if (!code) return showMpError('Enter a room code first.');
+			connectAndSend({
+				type: 'join',
+				code,
+				name: document.getElementById('mp-name').value,
+				status: document.getElementById('mp-status').value,
+			});
+		}
+		function leaveStudyRoom() {
+			if (ws) { try { ws.send(JSON.stringify({ type: 'leave' })); ws.close(); } catch {} }
+		}
+		function sendStatusUpdate() {
+			if (ws && ws.readyState === WebSocket.OPEN && currentRoomCode) {
+				ws.send(JSON.stringify({ type: 'status', status: document.getElementById('mp-status').value }));
+			}
+		}
+		function sendChatMsg() {
+			const inp = document.getElementById('mp-chat-input');
+			const text = inp.value.trim();
+			if (!text || !ws) return;
+			ws.send(JSON.stringify({ type: 'chat', text }));
+			inp.value = '';
+		}
+		function sendReaction(emoji) {
+			if (ws && currentRoomCode) ws.send(JSON.stringify({ type: 'reaction', emoji }));
+		}
+		function copyInviteLink() {
+			if (!currentRoomCode) return;
+			const url = `${location.origin}/?room=${currentRoomCode}`;
+			navigator.clipboard?.writeText(url);
+			showMpError('Invite link copied: ' + url);
+		}
+
+		function initMusicAndStudy() {
+			renderMusicUi();
+			if (activePlaylist().tracks.length > 0) {
+				applyTrackToPlayer(activePlaylist().tracks[0]);
+			}
+			const params = new URLSearchParams(location.search);
+			const room = params.get('room');
+			if (room) {
+				document.getElementById('mp-code-input').value = room;
+				toggleVcPanel('study');
+			}
+		}
 
 		var engine = new Engine;
 		var setStatusMode;
