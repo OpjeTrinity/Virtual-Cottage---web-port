@@ -355,6 +355,7 @@
 	</canvas>
 	<div id='vc-reaction-toast'></div>
 	<div id='vc-dock'>
+		<button class='vc-pill-btn' id='btn-kbd-panel' onclick='toggleKbdBar()'>⌨ Type</button>
 		<button class='vc-pill-btn' id='btn-music-panel' onclick='toggleVcPanel("music")'>🎵 Music</button>
 		<button class='vc-pill-btn' id='btn-study-panel' onclick='toggleVcPanel("study")'>🌐 Study Together</button>
 		<div id='zoom-controls'>
@@ -362,6 +363,22 @@
 			<span id='zoom-label'>150%</span>
 			<button onclick='adjustZoom(0.1)'>+</button>
 			<button onclick='setZoom(1.0)'>100%</button>
+		</div>
+	</div>
+
+	<div class='vc-panel' id='panel-kbd' style='max-height:140px;'>
+		<div class='vc-panel-hdr'>
+			<span>⌨ Mobile Keyboard Helper</span>
+			<button class='vc-btn secondary' onclick='toggleKbdBar()'>✕</button>
+		</div>
+		<div class='vc-panel-body'>
+			<div style='font-size:11px; opacity:0.8;'>Tap a text box in the cottage first, then type here &amp; tap Send:</div>
+			<div class='vc-row'>
+				<input class='vc-input' id='kbd-helper-input' placeholder='Type task or timer name...' onkeydown='if(event.key==="Enter"){event.preventDefault();sendKbdText();}' />
+				<button class='vc-btn' onclick='sendKbdText()'>Send</button>
+				<button class='vc-btn secondary' onclick='sendSpecialKey("Backspace", 8)'>⌫</button>
+				<button class='vc-btn secondary' onclick='sendSpecialKey("Enter", 13)'>↵</button>
+			</div>
 		</div>
 	</div>
 
@@ -502,7 +519,61 @@
 			});
 		});
 
+		function toggleKbdBar() {
+			const k = document.getElementById('panel-kbd');
+			const bk = document.getElementById('btn-kbd-panel');
+			const open = !k.classList.contains('open');
+			document.getElementById('panel-music').classList.remove('open');
+			document.getElementById('panel-study').classList.remove('open');
+			document.getElementById('btn-music-panel').classList.remove('active');
+			document.getElementById('btn-study-panel').classList.remove('active');
+			k.classList.toggle('open', open);
+			bk.classList.toggle('active', open);
+			if (open) setTimeout(() => document.getElementById('kbd-helper-input').focus(), 50);
+		}
+
+		function dispatchGodotKey(type, key, code, keyCode, charCode) {
+			const c = document.getElementById('canvas');
+			const ev = new KeyboardEvent(type, {
+				key,
+				code,
+				keyCode,
+				which: keyCode,
+				charCode: charCode || 0,
+				bubbles: true,
+				cancelable: true,
+			});
+			Object.defineProperty(ev, 'keyCode', { get: () => keyCode });
+			Object.defineProperty(ev, 'which', { get: () => keyCode });
+			if (charCode) Object.defineProperty(ev, 'charCode', { get: () => charCode });
+			(c || window).dispatchEvent(ev);
+		}
+
+		function sendSpecialKey(key, codeNum) {
+			const c = document.getElementById('canvas');
+			if (c) c.focus();
+			dispatchGodotKey('keydown', key, key, codeNum, 0);
+			dispatchGodotKey('keyup', key, key, codeNum, 0);
+		}
+
+		function sendKbdText() {
+			const inp = document.getElementById('kbd-helper-input');
+			const text = inp.value;
+			if (!text) return;
+			const c = document.getElementById('canvas');
+			if (c) c.focus();
+			for (const ch of text) {
+				const cc = ch.charCodeAt(0);
+				dispatchGodotKey('keydown', ch, '', cc, cc);
+				dispatchGodotKey('keypress', ch, '', cc, cc);
+				dispatchGodotKey('keyup', ch, '', cc, cc);
+			}
+			inp.value = '';
+		}
+
 		function toggleVcPanel(which) {
+			document.getElementById('panel-kbd').classList.remove('open');
+			document.getElementById('btn-kbd-panel').classList.remove('active');
 			const m = document.getElementById('panel-music');
 			const s = document.getElementById('panel-study');
 			const bm = document.getElementById('btn-music-panel');
