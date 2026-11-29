@@ -1,0 +1,9 @@
+node_modules/
+target/
+dist/
+src/
+package-lock.json
+VirtualCottage_1.5.4.exe
+VirtualCottage_1.5.4.pck
+VirtualCottage_1.5.4.zip
+*.log
